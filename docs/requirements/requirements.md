@@ -13,3 +13,7 @@
 | REQ-COM-001 | Commissioning can be repeated using traceable measured values and backups. | Independent checklist execution and archive review | Open | T-007 |
 
 No requirement is marked complete from documentation alone when physical evidence is required.
+
+## Foreground mobile acceptance (MOB-01)
+
+REQ-MOB-001 requires physical observations on iOS Safari, installed iOS web app and Android Chrome after the automated GPS, synthesis, permission, interruption, replay and offline tests pass. REQ-WEB-001 covers accessible hash navigation and local progress recovery. REQ-SEC-001 retains the CI dependency audit gate. REQ-BOM-001 tracks unit price dates, quantities and compatibility separately from procurement. [Issue matrix](../testing/issue-traceability.md)

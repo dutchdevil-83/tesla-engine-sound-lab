@@ -14,6 +14,10 @@ An offline, real-time virtual engine sound research and engineering project for 
 
 The Dutch-language interactive project portal is in [`web/`](web/). It includes a dashboard, evidence catalog, architecture, BOM, phase plan, engineering checklists, search/filtering, local progress persistence, and JSON/CSV export/import.
 
+## Drive simulator
+
+Open **Mobiele rijsimulator** or `/#/drive` in the branch build. The phone synthesizes five engine profiles from GPS-derived motion, a manual input, simulation or replay. It supports offline launch after caching. A passenger or parked tester operates the controls. [Setup and real-device acceptance](docs/testing/mobile-acceptance.md) · [Issue and requirement matrix](docs/testing/issue-traceability.md) · [Validation results](docs/testing/implementation-evidence.md).
+
 ## Development
 
 ```bash
