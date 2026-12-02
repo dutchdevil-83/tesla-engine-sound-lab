@@ -14,13 +14,13 @@ class Telemetry:
         """Accept only finite, plausible and fresh values on one monotonic clock."""
         try:
             return (
-                all(math.isfinite(v) for v in (self.pedal, self.speed_kph, self.timestamp, now, timeout))
+                all(not isinstance(v, bool) and math.isfinite(v) for v in (self.pedal, self.speed_kph, self.timestamp, now, timeout))
                 and 0 <= self.pedal <= 1
                 and 0 <= self.speed_kph <= 300
                 and timeout > 0
                 and 0 <= now - self.timestamp <= timeout
             )
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return False
 
 

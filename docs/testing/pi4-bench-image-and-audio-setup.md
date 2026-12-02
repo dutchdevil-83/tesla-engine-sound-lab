@@ -1,6 +1,6 @@
 # Raspberry Pi 4 — offline engine sound bench image and audio verification
 
-**Purpose:** prepare a dedicated Raspberry Pi 4 test card and install the *synthetic-only* engine generator. This is not a vehicle-ready image, installer, background service, or hardware integration. Do not connect the Pi to the Tesla, S3XY Commander, vehicle networks or installed HELIX DSP.
+**Purpose:** prepare a dedicated Raspberry Pi 4 test card and install the offline engine generator. This is not a vehicle-ready image, installer, background service, or hardware integration. Do not connect the Pi to the Tesla, S3XY Commander, vehicle networks or installed HELIX DSP.
 
 ## Verified OS media prepared on Windows DESKTOP — 2026-10-31
 
@@ -36,16 +36,16 @@ Connect via SSH to your configured hostname/IP from an authorized computer. Thes
 | `stress-ng` | Optional CPU load during target benchmarks |
 | `sounddevice==0.5.6` and editable `software[audio]` | Test audio driver and this application in a Python venv |
 
-Run the following **after the optimization PR branch is pushed**:
+For this candidate, use the implementation branch. Record the checked-out revision with the evidence:
 
 ```bash
-git clone --branch fix/issue-13-low-allocation-audio \
+git clone --branch feature/mobile-drive-lab \
   https://github.com/dutchdevil-83/tesla-engine-sound-lab.git
 cd tesla-engine-sound-lab
 bash software/tools/pi/setup-pi-bench.sh
 ```
 
-The setup script updates/install packages, creates `.venv`, installs the Python application, runs the 20-test suite, lists available devices and saves evidence in `~/tesla-engine-sound-lab-evidence`. Provisioning needs internet access for `apt`/`pip` and Git; **runtime synthesis is offline**. The script does not configure audio auto-start, remote access, a vehicle connection or background services.
+The setup script updates/install packages, creates `.venv`, installs the Python application, runs the unit suite, lists available devices and saves each run in a new directory under `~/tesla-engine-sound-lab-evidence`. Provisioning needs internet access for `apt`/`pip` and Git; **runtime synthesis is offline**. The script does not configure audio auto-start, remote access, a vehicle connection or background services.
 
 ## 3. Check audio routing without playback
 
@@ -78,7 +78,13 @@ For an **explicitly selected local output device** and after setting a low physi
 
 If correct and safe, repeat `--seconds 60` for all five profiles. Record each run's `output_underflows`, `callback_errors`, callback timing, CPU load/latency when available, the actual output selection, temperature and `vcgencmd get_throttled`. Report whether you **personally heard** clean output, fade and any clicks/interruptions: software cannot confirm acoustic output without a listening or measurement device. If output is too loud, stop the test and reduce hardware gain.
 
-For an optional short stress interval, run `stress-ng --cpu 2 --timeout 120s` in a separate SSH session while running paced benchmarks; monitor temperature and throttling. Keep full logs for every run, including failures. Do not assert 30-minute continuous playback acceptance from repeated 60-second invocations: the current stream API opens/closes between invocations.
+For an optional short stress interval, run `stress-ng --cpu 2 --timeout 120s` in a separate SSH session while running paced benchmarks; monitor temperature and throttling. Keep full logs for every run, including failures. For sustained acceptance, first verify a short run on the chosen bench speaker, then select that same device and run a continuous stream:
+
+```sh
+./.venv/bin/python -m engine_sound_lab play --bench-minutes 30 --profile i5_turbo --volume 0.03 --device "YOUR_DEVICE_NAME"
+```
+
+Archive the resulting summary and exit code. This opt-in path polls Linux process RSS and the Pi CPU thermal zone every five seconds outside the callback. It reports process CPU use as percent of one logical core. Record first, last and peak RSS, thermal peak, `get_throttled` before and after the run, actual underflows, callback misses, any audible dropout and the number of timing records dropped. Missing thermal/RSS fields mean the host did not expose a readable sensor. After an interruption check the selected output and repeat a fresh run explicitly. Repeat from cold boot and under representative CPU load. A stopped stream, missing evidence or sustained timing failures keep issue #13 open.
 
 ## Acceptance gate
 

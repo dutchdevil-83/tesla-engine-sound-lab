@@ -8,18 +8,23 @@ import wave
 from pathlib import Path
 from typing import Callable
 
+from .health import BenchHealth
 from .profiles import EngineProfile
 from .synth import EngineSynth
-from .telemetry import Telemetry, synthetic_telemetry
+from .sources import SyntheticTelemetrySource, TelemetrySource
+from .telemetry import Telemetry
 
 SAMPLE_RATE = 48000
 BLOCK_SIZE = 256
 BLOCK_PERIOD_NS = round(BLOCK_SIZE * 1_000_000_000 / SAMPLE_RATE)
 
 
-def render_wav(path: Path, profile: EngineProfile, seconds: float, volume: float) -> int:
+def render_wav(path: Path, profile: EngineProfile, seconds: float, volume: float,
+               *, source: TelemetrySource | None = None) -> int:
     """Write a new WAV file; never overwrite an existing file."""
     validate_duration(seconds)
+    if source is None:
+        source = SyntheticTelemetrySource()
     engine = EngineSynth(profile, sample_rate=SAMPLE_RATE, volume=volume)
     total = round(seconds * SAMPLE_RATE)
     written = 0
@@ -35,7 +40,7 @@ def render_wav(path: Path, profile: EngineProfile, seconds: float, volume: float
                 now = written / SAMPLE_RATE
                 # Allow for block rounding and floating-point boundary comparisons.
                 fade_start = max(0, seconds - engine.fade_seconds - 2 * BLOCK_SIZE / SAMPLE_RATE)
-                signal = None if now >= fade_start else synthetic_telemetry(now, now)
+                signal = None if now >= fade_start else source.sample(now, now)
                 engine.render_into(signal, now, count, buffer[:count * 4])
                 output.writeframesraw(buffer[:count * 4])
                 written += count
@@ -61,15 +66,18 @@ def _validate_blocks(blocks: int) -> None:
         raise ValueError("blocks must be an integer between 1 and 10000")
 
 
-def benchmark(profile: EngineProfile, blocks: int = 200) -> dict[str, float | int]:
+def benchmark(profile: EngineProfile, blocks: int = 200, *,
+              source: TelemetrySource | None = None) -> dict[str, float | int]:
     """Measure consecutive synthesis calls; excludes scheduling and audio I/O."""
     _validate_blocks(blocks)
+    if source is None:
+        source = SyntheticTelemetrySource()
     engine = EngineSynth(profile)
     pcm = bytearray(BLOCK_SIZE * 4)
     durations_ns = []
     for index in range(blocks):
         now = index * BLOCK_SIZE / SAMPLE_RATE
-        signal = synthetic_telemetry(now, now)
+        signal = source.sample(now, now)
         started_ns = time.perf_counter_ns()
         engine.render_into(signal, now, BLOCK_SIZE, pcm)
         durations_ns.append(time.perf_counter_ns() - started_ns)
@@ -80,7 +88,8 @@ def benchmark(profile: EngineProfile, blocks: int = 200) -> dict[str, float | in
 
 
 def benchmark_paced(profile: EngineProfile, blocks: int = 200, warmup_blocks: int = 50,
-                    *, clock_ns: Callable[[], int] | None = None,
+                    *, source: TelemetrySource | None = None,
+                    clock_ns: Callable[[], int] | None = None,
                     sleep: Callable[[float], None] | None = None) -> dict[str, float | int | str]:
     """Pace synthetic blocks with a monotonic clock; no audio device is opened.
 
@@ -95,12 +104,14 @@ def benchmark_paced(profile: EngineProfile, blocks: int = 200, warmup_blocks: in
         clock_ns = time.perf_counter_ns
     if sleep is None:
         sleep = time.sleep
+    if source is None:
+        source = SyntheticTelemetrySource()
     engine = EngineSynth(profile)
     pcm = bytearray(BLOCK_SIZE * 4)
     period_s = BLOCK_SIZE / SAMPLE_RATE
     for i in range(warmup_blocks):
         now = i * period_s
-        engine.render_into(synthetic_telemetry(now, now), now, BLOCK_SIZE, pcm)
+        engine.render_into(source.sample(now, now), now, BLOCK_SIZE, pcm)
 
     origin_ns = clock_ns()
     render_times_ns: list[int] = []
@@ -113,7 +124,7 @@ def benchmark_paced(profile: EngineProfile, blocks: int = 200, warmup_blocks: in
             sleep(until_ns / 1_000_000_000)
         woke_ns = clock_ns()
         logical_now = (warmup_blocks + i) * period_s
-        signal = synthetic_telemetry(logical_now, logical_now)
+        signal = source.sample(logical_now, logical_now)
         start_ns = clock_ns()
         engine.render_into(signal, logical_now, BLOCK_SIZE, pcm)
         end_ns = clock_ns()
@@ -132,22 +143,25 @@ def benchmark_paced(profile: EngineProfile, blocks: int = 200, warmup_blocks: in
 
 
 def play_synthetic(profile: EngineProfile, seconds: float, volume: float,
-                   device: str | None = None) -> dict[str, float | int]:
+                   device: str | None = None, *, source: TelemetrySource | None = None,
+                   endurance: bool = False) -> dict[str, float | int]:
     """Optional local PortAudio playback with off-callback telemetry generation.
 
     Actual ``output_underflows`` come ONLY from PortAudio callback status.
     The timing samples measure Python callback processing, not device or
     end-to-end latency. All buffers and instrumentation arrays are preallocated.
     """
-    validate_duration(seconds)
+    validate_duration(seconds, maximum=1800 if endurance else 60)
     try:
         import sounddevice as sd
     except ImportError as exc:
         raise RuntimeError("Audio playback requires the optional audio extra; see software/README.md.") from exc
 
+    if source is None:
+        source = SyntheticTelemetrySource()
     engine = EngineSynth(profile, volume=volume)
     fade_start = max(0.0, seconds - engine.fade_seconds - 2 * BLOCK_SIZE / SAMPLE_RATE)
-    # Allow more records than nominal callbacks; cap allocation for max 60 s.
+    # Allow more records than nominal callbacks; cap allocation at the selected duration (30 minutes for an endurance run).
     capacity = math.ceil(seconds * SAMPLE_RATE / BLOCK_SIZE * 2) + 64
     processing_ns = array.array("q", [0]) * capacity
     callback_interval_ns = array.array("q", [0]) * capacity
@@ -156,7 +170,7 @@ def play_synthetic(profile: EngineProfile, seconds: float, volume: float,
     state: list[int | bool] = [0, 0, 0, False, -1]
     first_callback: list[float | None] = [None]
     initial_time = time.monotonic()
-    latest: list[Telemetry | None] = [synthetic_telemetry(0.0, initial_time)]
+    latest: list[Telemetry | None] = [source.sample(0.0, initial_time)]
     # Preallocate all supported silence sizes. The slice is only used on error.
     silence = memoryview(bytes(65536 * 4))
 
@@ -194,6 +208,7 @@ def play_synthetic(profile: EngineProfile, seconds: float, volume: float,
 
     portaudio_cpu_load = None
     portaudio_latency_s = None
+    health = BenchHealth() if endurance else None
     with sd.RawOutputStream(samplerate=SAMPLE_RATE, blocksize=BLOCK_SIZE, device=device,
                             channels=2, dtype="int16", callback=callback) as stream:
         deadline = time.monotonic() + seconds + 5
@@ -201,7 +216,9 @@ def play_synthetic(profile: EngineProfile, seconds: float, volume: float,
             now = time.monotonic()
             if first_callback[0] is not None:
                 elapsed = now - first_callback[0]
-                latest[0] = synthetic_telemetry(elapsed, now) if elapsed < fade_start else None
+                latest[0] = source.sample(elapsed, now) if elapsed < fade_start else None
+            if health is not None:
+                health.sample(now)
             time.sleep(.01)
         if stream.active and not state[2]:
             raise RuntimeError("Audio stream did not finish in time; output was stopped.")
@@ -237,9 +254,11 @@ def play_synthetic(profile: EngineProfile, seconds: float, volume: float,
         result["portaudio_cpu_load"] = float(portaudio_cpu_load)
     if isinstance(portaudio_latency_s, (int, float)) and math.isfinite(portaudio_latency_s):
         result["portaudio_output_latency_s"] = float(portaudio_latency_s)
+    if health is not None:
+        result.update(health.finish())
     return result
 
 
-def validate_duration(seconds: float) -> None:
-    if not math.isfinite(seconds) or not 1 <= seconds <= 60:
-        raise ValueError("duration must be between 1 and 60 seconds")
+def validate_duration(seconds: float, maximum: int = 60) -> None:
+    if not math.isfinite(seconds) or not 1 <= seconds <= maximum:
+        raise ValueError(f"duration must be between 1 and {maximum} seconds")
