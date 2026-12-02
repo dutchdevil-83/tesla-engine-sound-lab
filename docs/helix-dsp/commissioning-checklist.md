@@ -38,3 +38,19 @@
 | Subwoofer | TBD | TBD | TBD | TBD | TBD | TBD | TBD | Open |
 
 Rows are placeholders only; actual vehicle speaker layout and amplifier assignment must be inventoried.
+
+## Source coexistence decision for issue #1
+
+**Current decision — NO-GO for optical procurement or installation.** No installed-model mixing record exists. Preserve the existing preset and factory routing. Record one outcome per case, tester, date, DSP model, serial redaction, firmware, compatible PC-Tool version, source priority/auto-detection settings, backup filename/checksum, independent reference channel, observation and evidence path. A test failure keeps the gate closed.
+
+| Authorized test case | Evidence required to pass |
+|---|---|
+| Identify equipment, archive and restore baseline | Exact label and revision, supported PC-Tool/firmware combination, verified restore procedure, analog levels and original channel routing. |
+| Establish concurrent sources on isolated bench | Distinct analog reference and low-level optical stereo PCM present together at the intended output. Capture both contributions with optical playing, silent but locked, disconnected and reacquired. |
+| Adjust digital level then mute | Digital contribution changes to the measured level or silence while analog reference level, routing and timing remain consistent with baseline. Repeat after changing menus, reconnecting and power cycling. |
+| Compare original vehicle music and warning behavior | Installer-approved functional comparison at baseline and with Pi off, muted, active, stalled and unplugged. Capture alert routing and levels. Abort for any alert interruption or attenuation. |
+| Restore and sign | Restore original configuration and retest baseline. Tester signs a GO only with every case passing and the qualification/authorization recorded. Installation approval remains a separate decision. |
+
+For a confirmed V TWELVE DSP MK2 the manual describes stereo PCM optical input, manual source activation by default and optional DCM automatic activation on a digital signal. On an offline working copy identify the SCP remote selection in DCM and the exact adapter required by the physical connector. Inspect auto activation, source priority and level limits before a qualified bench test. Keep source volume conservative. On a confirmed compatible DIRECTOR, inspect the Digital volume page and the Auto Source setting. Opening that page can select digital when Auto Source is enabled. Global Mute/ATT affects master volume. Test an actual digital-only mute independently, including loss of optical lock. The minimum Digital setting (−60 dB) is attenuation. [MK2 manual](https://www.audiotec-fischer.de/media/pdf/d3/17/06/HELIX-V-TWELVE-DSP_MK2_148x210mm_02-12-21_web.pdf) · [DIRECTOR functions](https://www.audiotec-fischer.de/knowledge-base/DIRECTOR/funktionen/) · [Configuration](https://www.audiotec-fischer.de/knowledge-base/DIRECTOR/konfiguration/)
+
+If optical selection interrupts analog, retire that candidate for the installed preset. For a confirmed MK2 the manual permits high-level input on one channel and line-level input on a **different** channel. A qualified designer could assess an unused analog input pair and an appropriately isolated source as a new design. Verify available channels, ground noise, gain structure, DSP routing, independent mute and warning continuity under the same gate. Never combine high- and low-level connections on one channel. An independent phone speaker remains an available demonstration path.
