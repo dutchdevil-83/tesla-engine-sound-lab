@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "i5_turbo",
+      "label": "Five-cylinder turbo",
+      "cylinders": 5,
+      "idle_rpm": 850,
+      "redline_rpm": 7000,
+      "harmonic_2": 0.38,
+      "harmonic_3": 0.16,
+      "resonance_hz": 185,
+      "turbo_mix": 0.1
+    },
+    {
+      "id": "inline_six",
+      "label": "Inline-six",
+      "cylinders": 6,
+      "idle_rpm": 750,
+      "redline_rpm": 7200,
+      "harmonic_2": 0.3,
+      "harmonic_3": 0.13,
+      "resonance_hz": 220,
+      "turbo_mix": 0.02
+    },
+    {
+      "id": "v8_na",
+      "label": "Naturally aspirated V8",
+      "cylinders": 8,
+      "idle_rpm": 700,
+      "redline_rpm": 6800,
+      "harmonic_2": 0.48,
+      "harmonic_3": 0.22,
+      "resonance_hz": 160,
+      "turbo_mix": 0
+    },
+    {
+      "id": "v8_turbo",
+      "label": "Turbocharged V8",
+      "cylinders": 8,
+      "idle_rpm": 750,
+      "redline_rpm": 6800,
+      "harmonic_2": 0.4,
+      "harmonic_3": 0.18,
+      "resonance_hz": 150,
+      "turbo_mix": 0.08
+    },
+    {
+      "id": "v12",
+      "label": "V12",
+      "cylinders": 12,
+      "idle_rpm": 800,
+      "redline_rpm": 8500,
+      "harmonic_2": 0.23,
+      "harmonic_3": 0.1,
+      "resonance_hz": 290,
+      "turbo_mix": 0
+    }
+  ]
+}

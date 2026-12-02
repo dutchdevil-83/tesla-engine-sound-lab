@@ -17,3 +17,6 @@ engine-sound-lab = "engine_sound_lab.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["engine_sound_lab*"]
+
+[tool.setuptools.package-data]
+engine_sound_lab = ["profiles.v1.json"]
