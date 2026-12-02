@@ -1,0 +1,79 @@
+.drive {
+  color-scheme: dark;
+  background: #0c1013;
+  color: #eff4f3;
+  min-height: 100dvh;
+  font: 16px/1.5 "Barlow", system-ui, sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.drive-wrap { max-width: 860px; margin: auto; }
+.drive-header, .drive-header span, .drive-header a, .drive-heading, .drive-source, .tach-label,
+.tach-scale, .drive-readings, .drive summary, .drive dl div, .drive button { display: flex; align-items: center; }
+.drive-header, .drive-heading, .tach-label, .tach-scale, .drive-readings, .drive dl div { justify-content: space-between; }
+.drive-header { border-bottom: 1px solid #343b3d; padding-bottom: 8px; }
+.drive-header a, .drive-header span { gap: 8px; }
+.drive-header a { min-height: 44px; color: #c1ccca; text-decoration: none; }
+.drive-header span, .drive small, .tach-label span, .drive-source, .tach-scale {
+  font: 600 11px/1.4 ui-monospace, monospace;
+  letter-spacing: .09em;
+}
+.drive-header span svg { color: #c4ee70; }
+.drive-heading { margin: 22px 0 14px; }
+.drive h1 { font-size: clamp(26px, 5vw, 42px); line-height: 1.1; letter-spacing: -.045em; margin: 0; }
+.drive-heading > span { font-size: 13px; color: #a9bab6; }
+.instrument {
+  border: 1px solid #3d4846;
+  background: linear-gradient(115deg,#242f2c,#131b1d 78%);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 32px);
+  font-variant-numeric: tabular-nums;
+}
+.drive-source { gap: 9px; text-transform: uppercase; color: #d5ded8; }
+.drive-source i { width: 8px; height: 8px; border-radius: 50%; background: #7b8683; }
+.drive-source i.lit { background: #c4ee70; }
+.drive-source span { margin-left: auto; font-size: 10px; color: #b7c6bd; }
+.drive-readings { align-items: end; margin: 24px 0 18px; }
+.drive small { display: block; color: #aebcb6; }
+.drive-readings strong { font-size: clamp(68px, 16vw, 116px); letter-spacing: -.07em; line-height: 1.05; font-weight: 550; }
+.drive-readings b { font-size: 16px; color: #bdc7c2; margin-left: 10px; }
+.drive-gear { text-align: right; }
+.drive-gear strong { font-size: clamp(46px, 10vw, 78px); color: #c4ee70; }
+.tach-label { margin-bottom: 4px; }
+.tach-label b { font-size: 24px; }
+.drive meter { width: 100%; height: 12px; display: block; border: 0; background: #384440; border-radius: 2px; }
+.drive meter::-webkit-meter-bar { height: 10px; background: #384440; border: 0; border-radius: 2px; }
+.drive meter::-webkit-meter-optimum-value { background: #c4ee70; transition: width .09s linear; }
+.drive meter::-moz-meter-bar { background: #c4ee70; }
+.tach-scale { color: #aebcb6; font-size: 10px; margin-top: 5px; }
+.drive-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.drive-panel { margin-top: 12px; border: 1px solid #333c3e; border-radius: 14px; padding: 20px; background: #171d20; min-width: 0; }
+.drive h2 { font-size: 20px; letter-spacing: -.03em; margin: 0 0 14px; }
+.drive label { display: block; font-size: 14px; color: #d9e2dc; margin: 12px 0; }
+.drive select, .drive input[type=text] {
+  display: block; margin-top: 5px; width: 100%; min-height: 44px; border-radius: 6px;
+  background: #222a2d; color: #f2f6f3; border: 1px solid #495452; padding: 8px 10px; font-size: 16px;
+}
+.drive-slider output { float: right; color: #c4ee70; }
+.drive input[type=range] { display: block; width: 100%; height: 44px; accent-color: #c4ee70; margin: 0; }
+.drive button { min-height: 48px; justify-content: center; gap: 10px; border: 0; border-radius: 6px; font-size: 16px; font-weight: 650; }
+.ignition { background: #c4ee70; color: #141c10; width: 100%; }
+.ignition.running { background: #f8b396; }
+.drive-alt { background: #323f40; color: white; padding: 0 16px; margin-top: 12px; }
+.drive-note { font-size: 13px; color: #bac6c2; margin: 12px 0 0; }
+.drive dl { margin: 0; }
+.drive dl div { padding: 9px 0; border-bottom: 1px solid #323b3d; font-size: 14px; }
+.drive dt { color: #b8c5bf; }
+.drive dd { margin: 0; }
+.drive summary { cursor: pointer; gap: 10px; min-height: 44px; font-weight: 600; }
+.drive summary svg:last-child { margin-left: auto; }
+.drive details[open] summary svg:last-child { transform: rotate(180deg); }
+.drive :focus-visible { outline: 3px solid #a9daff; outline-offset: 3px; }
+.drive p:empty { display: none; }
+@media (max-width: 560px) {
+  .drive-grid { grid-template-columns: 1fr; gap: 0; }
+  .drive-panel { padding: 16px; }
+  .drive-header span { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drive meter::-webkit-meter-optimum-value { transition: none; }
+}
