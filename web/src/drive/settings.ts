@@ -9,6 +9,7 @@ export const tuning = {
   sensitivity: { label: 'Throttle sensitivity', min: 0.25, max: 2, step: 0.05, initial: 1 },
   braking: { label: 'Engine braking', min: 0.25, max: 2, step: 0.05, initial: 1 },
   harmonics: { label: 'Harmonic balance', min: 0, max: 1, step: 0.05, initial: 0.5 },
+  pops: { label: 'Exhaust pops', min: 0, max: 100, step: 5, initial: 25 },
   turbo: { label: 'Turbo intensity', min: 0, max: 1, step: 0.05, initial: 0.5 },
   idleOffset: { label: 'Idle offset (RPM)', min: -150, max: 300, step: 10, initial: 0 },
   shiftPoint: { label: 'Upshift point (% of redline)', min: 45, max: 82, step: 1, initial: 68 },

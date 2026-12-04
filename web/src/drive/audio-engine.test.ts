@@ -22,9 +22,11 @@ function maxAbs(values: Float32Array) {
 }
 
 describe('worklet engine', () => {
-  it('uses the five shared profile definitions and produces distinct deterministic voices', () => {
+  it('preserves the five shared IDs and gives all ten presets distinct deterministic voices', () => {
     expect(PROFILE_VERSION).toBe(1);
-    expect(profiles.map(p => p.id)).toEqual(['i5_turbo', 'inline_six', 'v8_na', 'v8_turbo', 'v12']);
+    expect(profiles.slice(0, 5).map(p => p.id)).toEqual(['i5_turbo', 'inline_six', 'v8_na', 'v8_turbo', 'v12']);
+    expect(profiles).toHaveLength(10);
+    expect(new Set(profiles.map(p => p.id)).size).toBe(profiles.length);
     const sums = profiles.map(p => {
       const first = voice(p.id), second = voice(p.id);
       drive(first, 4000, 0.8); drive(second, 4000, 0.8);
@@ -32,7 +34,7 @@ describe('worklet engine', () => {
       expect(samples).toEqual(block(second, 12000));
       return samples.reduce((sum, s) => sum + Math.abs(s), 0);
     });
-    expect(new Set(sums).size).toBe(5);
+    expect(new Set(sums).size).toBe(profiles.length);
   });
   it('keeps silence before motion and bounds every sample at extreme volume, RPM and load', () => {
     for (const p of profiles) {
@@ -83,4 +85,58 @@ describe('worklet engine', () => {
       expect(maxAbs(a.map((s,i)=>s-b[i])) > 0.0001).toBe(audible);
     }
   });
+  it('makes pops audible only after load drops, with silence at idle and no constant-speed chatter', () => {
+    const on = voice('hotrod_big_block'), off = voice('hotrod_big_block');
+    on.command({ type: 'pops', value: 1 }, 0);
+    off.command({ type: 'pops', value: 0 }, 0);
+    const step = (rpm: number, load: number, frames = 2400) => {
+      drive(on, rpm, load); drive(off, rpm, load);
+      const a = block(on, frames), b = block(off, frames);
+      expect(maxAbs(a)).toBeLessThanOrEqual(0.25);
+      return maxAbs(a.map((x, i) => x - b[i]));
+    };
+    expect(step(950, 0.9)).toBe(0);
+    expect(step(950, 0)).toBe(0);
+    expect(step(3700, 0.9)).toBe(0);
+    expect(step(3700, 0.35)).toBe(0);
+    expect(step(3500, 0.08)).toBeGreaterThan(0.025);
+    for (let i = 0; i < 12; i++) step(3500, 0.08);
+    expect(step(3500, 0.08)).toBe(0);
+  });
+
+  it.each(['expiry', 'mute', 'stale', 'profile'] as const)('does not pop on the next fresh coast after %s', fault => {
+    const on = voice('hotrod_big_block'), off = voice('hotrod_big_block');
+    on.command({ type: 'pops', value: 1 }, 0);
+    off.command({ type: 'pops', value: 0 }, 0);
+    for (const v of [on, off]) {
+      drive(v, 3700, 0.95);
+      block(v, fault === 'expiry' ? 14400 : 2400);
+      if (fault === 'mute') {
+        v.command({ type: 'mute', value: true }, 0);
+        v.command({ type: 'mute', value: false }, 0);
+      }
+      if (fault === 'stale') v.command({ type: 'motion', rpm: 3500, load: 0, observedAt: 0 }, 0.4);
+      if (fault === 'profile') v.command({ type: 'profile', profile: getProfile('mustang_gt_v8') }, 0);
+      drive(v, 3500, 0.08);
+    }
+    expect(block(on, 4800)).toEqual(block(off, 4800));
+  });
+
+  it('keeps the boost transient but fades the whistle at constant speed and load', () => {
+    const on = voice('v8_turbo'), off = voice('v8_turbo');
+    on.command({ type: 'tone', harmonics: 0.5, turbo: 1 }, 0);
+    off.command({ type: 'tone', harmonics: 0.5, turbo: 0 }, 0);
+    function compare(load: number) {
+      drive(on, 3200, load); drive(off, 3200, load);
+      const a = block(on, 2400), b = block(off, 2400);
+      return { dry: maxAbs(b), difference: maxAbs(a.map((x, i) => x - b[i])) };
+    }
+    const boost = compare(0.8);
+    expect(boost.difference).toBeGreaterThan(0.01);
+    for (let i = 0; i < 36; i++) compare(0.8);
+    const cruise = compare(0.8);
+    expect(cruise.dry).toBeGreaterThan(0.05);
+    expect(cruise.difference).toBeLessThan(boost.difference * 0.001);
+  });
+
 });

@@ -27,9 +27,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 it('timestamps motion, mutes before disconnection and closes only once', async () => {
   const audio = new DriveAudio(vi.fn());
+  audio.setPops(0.65);
   await audio.start('i5_turbo');
   const ctx = FakeContext.latest, node = FakeNode.latest;
   expect(ctx.audioWorklet.addModule).toHaveBeenCalledOnce();
+  expect(node.port.postMessage).toHaveBeenCalledWith({type:'pops',value:0.65});
   await expect(audio.start('i5_turbo')).rejects.toThrow();
   audio.setVolume(0.1); audio.setProfile('v12'); audio.setTone(1,1);
   audio.update(3400,0.5);
