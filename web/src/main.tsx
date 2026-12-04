@@ -24,8 +24,14 @@ const nav = [
   ['dashboard','Overzicht',LayoutDashboard],['drive','Mobiele rijsimulator',Gauge],['architecture','Architectuur',GitBranch],['research','Onderzoek',BookOpen],['bom','Hardware & BOM',BatteryCharging],['planning','Planning',Activity],['telemetry','S3XY / CAN',Gauge],['audio','Audio & Raspberry Pi',AudioLines],['helix','HELIX DSP',AudioLines],['installation','Installatie',Wrench],['commissioning','Inbedrijfstelling',CheckSquare],['testing','Testen',Shield],['log','Projectlog',BookOpen]
 ] as const;
 const label: Record<string,string> = { 'Verified':'Geverifieerd','Partially verified':'Deels geverifieerd','Hypothesis':'Hypothese','Requires physical test':'Fysieke test nodig','Rejected':'Verworpen' };
+function currentPage() {
+  const id = location.hash.replace(/^#\/?/, '');
+  if (nav.some(n => n[0] === id)) return id;
+  return !location.hash && location.hostname === 'tesla-sound.vanmeurs.online' ? 'drive' : 'dashboard';
+}
+
 function App() {
-  const [page,setPageState]=useState(()=>{const id=location.hash.replace(/^#\/?/,'');return nav.some(n=>n[0]===id)?id:'dashboard'}); const setPage=(id:string)=>{location.hash=`/${id}`;setPageState(id)}; useEffect(()=>{const onHash=()=>{const id=location.hash.replace(/^#\/?/,'');setPageState(nav.some(n=>n[0]===id)?id:'dashboard')};window.addEventListener('hashchange',onHash);return ()=>window.removeEventListener('hashchange',onHash)},[]); const [progress,setProgress]=useState<Progress>(()=>{try{return parseProgress(localStorage.getItem(STORAGE_KEY)??'{}',tasks.map(t=>t.id),components.map(c=>c.id))}catch{return blankProgress()}});
+  const [page,setPageState]=useState(currentPage); const setPage=(id:string)=>{location.hash=`/${id}`;setPageState(id)}; useEffect(()=>{const onHash=()=>setPageState(currentPage());window.addEventListener('hashchange',onHash);return ()=>window.removeEventListener('hashchange',onHash)},[]); const [progress,setProgress]=useState<Progress>(()=>{try{return parseProgress(localStorage.getItem(STORAGE_KEY)??'{}',tasks.map(t=>t.id),components.map(c=>c.id))}catch{return blankProgress()}});
   const [query,setQuery]=useState(''); const [category,setCategory]=useState('Alle categorieën'); const [status,setStatus]=useState('Alle statussen'); const [open,setOpen]=useState<string|null>(null); const [notice,setNotice]=useState(''); const [mobile,setMobile]=useState(false);
   const done=progress.reviewedTaskIds; const percent=completionPercent(tasks,done);
   const save=(next:Progress)=>{const v={...next,updatedAt:new Date().toISOString()};setProgress(v);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(v));return true}catch{setNotice('Opslag mislukt. Exporteer een back-up van deze sessie.');return false}};

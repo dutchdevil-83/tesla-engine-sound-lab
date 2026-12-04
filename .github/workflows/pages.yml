@@ -26,7 +26,8 @@ jobs:
         working-directory: web
       - run: npm audit --audit-level=high
         working-directory: web
-      - run: npm run build -- --base="/${{ github.event.repository.name }}/"
+      # Relative assets keep the same artifact valid at the project URL and custom domain.
+      - run: npm run build -- --base=./
         working-directory: web
       - uses: actions/upload-pages-artifact@v3
         with:
