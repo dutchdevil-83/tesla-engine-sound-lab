@@ -1,6 +1,8 @@
 """Original procedural sound profiles; no recorded or proprietary assets."""
 
+import json
 from dataclasses import dataclass
+from importlib.resources import files
 
 
 @dataclass(frozen=True)
@@ -16,12 +18,6 @@ class EngineProfile:
     turbo_mix: float
 
 
-PROFILES = {
-    p.id: p for p in (
-        EngineProfile("i5_turbo", "Five-cylinder turbo", 5, 850, 7000, .38, .16, 185, .10),
-        EngineProfile("inline_six", "Inline-six", 6, 750, 7200, .30, .13, 220, .02),
-        EngineProfile("v8_na", "Naturally aspirated V8", 8, 700, 6800, .48, .22, 160, 0),
-        EngineProfile("v8_turbo", "Turbocharged V8", 8, 750, 6800, .40, .18, 150, .08),
-        EngineProfile("v12", "V12", 12, 800, 8500, .23, .10, 290, 0),
-    )
-}
+_spec = json.loads(files(__package__).joinpath("profiles.v1.json").read_text(encoding="utf-8"))
+PROFILE_VERSION = _spec["version"]
+PROFILES = {entry["id"]: EngineProfile(**entry) for entry in _spec["profiles"]}

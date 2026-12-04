@@ -7,5 +7,9 @@
  {"id":"REQ-LAT-001","text":"Accelerator-to-audio latency is measured; target <50 ms.","verification":"Common-clock end-to-end measurement","status":"Open"},
  {"id":"REQ-OFF-001","text":"Production synthesis operates offline with no cloud inference.","verification":"Network-isolated runtime test","status":"Design constraint"},
  {"id":"REQ-PWR-001","text":"Vehicle power delivery and shutdown do not create unsafe draw or storage corruption.","verification":"Installer review and wake/sleep/power-loss tests","status":"Open"},
- {"id":"REQ-COM-001","text":"Commissioning can be repeated with traceable measured settings and backups.","verification":"Independent checklist execution and record review","status":"Open"}
+ {"id":"REQ-COM-001","text":"Commissioning can be repeated with traceable measured settings and backups.","verification":"Independent checklist execution and record review","status":"Open"},
+ {"id":"REQ-MOB-001","text":"A foreground phone synthesizes engine audio locally from GPS or a coordinate-free test source.","verification":"Offline browser regressions and physical mobile acceptance #15","status":"Open"},
+ {"id":"REQ-WEB-001","text":"Portal sections support shareable URLs, accessible controls and mobile layouts.","verification":"Browser navigation, keyboard, layout and backup tests","status":"Open"},
+ {"id":"REQ-BOM-001","text":"Unit costs, quantities and supplier observations carry dates and compatibility status.","verification":"BOM calculation, editing, import/export and physical compatibility review","status":"Open"},
+ {"id":"REQ-SEC-001","text":"The web lockfile meets the full high-severity npm audit gate.","verification":"Fresh npm ci, validate and npm audit --audit-level=high","status":"Software verified"}
 ]

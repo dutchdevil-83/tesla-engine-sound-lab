@@ -34,12 +34,11 @@
       "T-001"
     ],
     "hardware": [
-      "HW-003",
-      "HW-005"
+      "HW-003"
     ],
     "steps": [
       "Review actual DSP routing with qualified installer",
-      "Use bench sources and backed-up test preset",
+      "Use a compatible borrowed bench PCM source with the backed-up preset. A Pi optical HAT purchase is gated by this test.",
       "Verify digital input can be independently muted while analog remains uninterrupted",
       "Verify warning/alert path"
     ],
@@ -141,7 +140,7 @@
     "id": "T-006",
     "title": "Build simulated telemetry synthesis prototype",
     "phase": "PH3",
-    "status": "open",
+    "status": "in-progress",
     "description": "Develop deterministic offline synthesis against synthetic inputs before vehicle integration.",
     "prerequisites": [
       "T-004"
@@ -166,7 +165,7 @@
     ],
     "evidence": [],
     "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/7",
-    "notes": "Sound profiles must use original synthesis, not unlicensed recordings."
+    "notes": "Offline software exists. Target timing, underruns and sound quality require evidence under #7 and #13."
   },
   {
     "id": "T-007",
@@ -733,5 +732,144 @@
     "evidence": [],
     "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/12",
     "notes": ""
+  },
+  {
+    "id": "T-029",
+    "title": "Verify mobile GPS engine simulator on iOS and Android",
+    "phase": "PH8",
+    "status": "open",
+    "description": "GPS Automatic, Manual, Simulation, Replay and cached mobile app",
+    "prerequisites": [],
+    "hardware": [],
+    "steps": [
+      "GPS, motion, audio, browser lifecycle, offline and layout regressions",
+      "Physical iOS Safari, installed iOS web app and Android Chrome acceptance"
+    ],
+    "expected": "GPS Automatic, Manual, Simulation, Replay and cached mobile app",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "GPS, motion, audio, browser lifecycle, offline and layout regressions",
+      "Physical iOS Safari, installed iOS web app and Android Chrome acceptance"
+    ],
+    "evidence": [],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/15",
+    "notes": "REQ-MOB-001"
+  },
+  {
+    "id": "T-030",
+    "title": "Verify Highland-compatible passive telemetry and signals",
+    "phase": "PH1",
+    "status": "open",
+    "description": "Receive-only design and normalized adapter boundary",
+    "prerequisites": [],
+    "hardware": [
+      "HW-001"
+    ],
+    "steps": [
+      "Fixture units, bounds and absence of transport writes",
+      "Exact build-specific mappings, passive interface review and measured signal rates"
+    ],
+    "expected": "Receive-only design and normalized adapter boundary",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "Fixture units, bounds and absence of transport writes",
+      "Exact build-specific mappings, passive interface review and measured signal rates"
+    ],
+    "evidence": [],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/3",
+    "notes": "REQ-CAN-001"
+  },
+  {
+    "id": "T-031",
+    "title": "Resolve remaining moderate minimatch dependency advisories",
+    "phase": "PH9",
+    "status": "done",
+    "description": "Patched npm dependency graph",
+    "prerequisites": [],
+    "hardware": [],
+    "steps": [
+      "Clean npm ci, full audit and unchanged high-severity gate"
+    ],
+    "expected": "Patched npm dependency graph",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "Clean npm ci, full audit and unchanged high-severity gate"
+    ],
+    "evidence": [
+      "docs/testing/implementation-evidence.md"
+    ],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/9",
+    "notes": "REQ-SEC-001"
+  },
+  {
+    "id": "T-032",
+    "title": "Add direct section links and verify mobile accessibility",
+    "phase": "PH0",
+    "status": "open",
+    "description": "Hash routes, mobile dashboard and labelled controls",
+    "prerequisites": [],
+    "hardware": [],
+    "steps": [
+      "Browser navigation, responsive layouts and import/export",
+      "Verify branch changes on Pages following authorized deployment"
+    ],
+    "expected": "Hash routes, mobile dashboard and labelled controls",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "Browser navigation, responsive layouts and import/export",
+      "Verify branch changes on Pages following authorized deployment"
+    ],
+    "evidence": [],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/10",
+    "notes": "REQ-WEB-001"
+  },
+  {
+    "id": "T-033",
+    "title": "Complete editable BOM quantities, costs and supplier verification",
+    "phase": "PH2",
+    "status": "open",
+    "description": "Editable dated BOM, sourcing and cost totals",
+    "prerequisites": [],
+    "hardware": [
+      "HW-003",
+      "HW-004"
+    ],
+    "steps": [
+      "BOM quantity/price validation, persistence and CSV",
+      "Exact revisions, compatibility decision, procurement approval"
+    ],
+    "expected": "Editable dated BOM, sourcing and cost totals",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "BOM quantity/price validation, persistence and CSV",
+      "Exact revisions, compatibility decision, procurement approval"
+    ],
+    "evidence": [],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/11",
+    "notes": "REQ-BOM-001"
+  },
+  {
+    "id": "T-034",
+    "title": "Investigate missed audio block deadlines in bench prototype",
+    "phase": "PH3",
+    "status": "open",
+    "description": "PR #14 reusable PCM buffer and bench tools",
+    "prerequisites": [],
+    "hardware": [
+      "HW-004"
+    ],
+    "steps": [
+      "Compare PCM and A/B timings to pinned baseline",
+      "Target sustained callback timing, temperatures and measured underflows"
+    ],
+    "expected": "PR #14 reusable PCM buffer and bench tools",
+    "safety": "Record only non-identifying evidence. Obtain separate authorization for physical work.",
+    "acceptance": [
+      "Compare PCM and A/B timings to pinned baseline",
+      "Target sustained callback timing, temperatures and measured underflows"
+    ],
+    "evidence": [],
+    "issue": "https://github.com/dutchdevil-83/tesla-engine-sound-lab/issues/13",
+    "notes": "REQ-SAF-001 / REQ-LAT-001"
   }
 ]

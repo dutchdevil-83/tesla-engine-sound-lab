@@ -2,10 +2,13 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#10151e" />
     <meta name="description" content="Onderzoeks- en engineeringportaal voor een offline virtueel motorgeluidssysteem in een Tesla." />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="icon" href="%BASE_URL%icons/drive-192.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/drive-180.png" />
     <title>Tesla Engine Sound Lab</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script><script type="module" src="/src/register-pwa.ts"></script></body>
 </html>

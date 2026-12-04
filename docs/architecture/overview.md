@@ -21,3 +21,19 @@ Telemetry parser accepts only documented/validated frames. Signal values require
 - [ADR-001 Read-only telemetry and Dash preservation](../decisions/ADR-001-read-only-telemetry.md)
 - [ADR-002 HELIX mixing gate before audio hardware purchase](../decisions/ADR-002-helix-mixing-gate.md)
 - [ADR-003 Deterministic offline synthesis](../decisions/ADR-003-offline-synthesis.md)
+
+## Phone-only signal path
+
+```mermaid
+flowchart LR
+  GPS["Phone GPS watch"] --> Filter["Validate, expire, estimate motion"]
+  Filter --> Gear["Virtual drivetrain"]
+  Replay["Local speed trace / simulation"] --> Gear
+  Gear --> Control["RPM and virtual load"]
+  Manual["Manual RPM, gear, throttle"] --> Control
+  Control --> Worklet["Web Audio worklet: firing harmonics, resonance, turbo, bounded gain"]
+  Profile["Versioned profile spec"] --> Worklet
+  Worklet --> Speaker["Device output"]
+```
+
+All location processing runs in the foreground browser. The service worker caches release assets. The embedded Python source contract and receive-only integration gates are independent. [Model and units](mobile-model.md) · [Platform behavior](../testing/mobile-acceptance.md)

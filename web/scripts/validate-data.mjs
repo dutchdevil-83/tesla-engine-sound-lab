@@ -29,7 +29,21 @@ for (const task of tasks) for (const dependency of task.prerequisites) if (!task
 const labels = new Set(read('data/labels.json').map(x => x.name));
 const milestoneIds = new Set(read('data/milestones.json').map(x => x.id));
 const issues = read('data/issues.json');
+const requirementIds = new Set(read('data/requirements.json').map(row => row.id));
+const componentIds = new Set(read('data/components.json').map(row => row.id));
+const issueNumbers = new Set(issues.map(row => row.number));
+if (issueNumbers.size !== issues.length) throw new Error('Duplicate issue number');
+for (const task of tasks) {
+  if (!milestoneIds.has(task.phase)) throw new Error(`${task.id} references missing milestone ${task.phase}`);
+  for (const id of task.hardware) if (!componentIds.has(id)) throw new Error(`${task.id} references missing component ${id}`);
+  if (task.issue && !issueNumbers.has(Number(task.issue.split('/').pop()))) throw new Error(`${task.id} references missing issue`);
+}
+for (const component of read('data/components.json')) {
+  for (const id of component.dependencies) if (!componentIds.has(id)) throw new Error(`${component.id} references missing dependency ${id}`);
+}
 for (const issue of issues) {
+  if (!Number.isInteger(issue.number) || issue.number < 1 || !issue.requirements.length) throw new Error(`Invalid issue mapping ${issue.key}`);
+  for (const id of issue.requirements) if (!requirementIds.has(id)) throw new Error(`${issue.key} references missing requirement ${id}`);
   for (const label of issue.labels) if (!labels.has(label)) throw new Error(`${issue.key} references missing label ${label}`);
   if (!milestoneIds.has(issue.phase)) throw new Error(`${issue.key} references missing milestone ${issue.phase}`);
 }

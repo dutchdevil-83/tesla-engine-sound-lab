@@ -32,10 +32,11 @@ venv="$repo_root/.venv"
 if [[ ! -x "$venv/bin/python" ]]; then python3 -m venv "$venv"; fi
 "$venv/bin/python" -m pip install --disable-pip-version-check \
   -e "$software[audio]" 'sounddevice==0.5.6'
-evidence="$HOME/tesla-engine-sound-lab-evidence"
-mkdir -p -- "$evidence"
+evidence_root="$HOME/tesla-engine-sound-lab-evidence"
+mkdir -p -- "$evidence_root"
+evidence="$(mktemp -d "$evidence_root/run-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")"
 date -u '+%Y-%m-%dT%H:%M:%SZ' > "$evidence/setup-utc.txt"
-uname -a > "$evidence/uname.txt"
+uname -srm > "$evidence/uname.txt"
 "$venv/bin/python" --version > "$evidence/python-version.txt" 2>&1
 "$venv/bin/python" -m pip freeze > "$evidence/python-packages.txt"
 git -C "$repo_root" rev-parse HEAD > "$evidence/git-commit.txt"
