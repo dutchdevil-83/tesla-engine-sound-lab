@@ -14,3 +14,10 @@ it('persists only allowlisted preferences and valid ratios', () => {
   expect(parseSettings(JSON.stringify(settings))).toEqual(settings);
   for(const ratios of [[], [1], [1,2], [3,3], [Infinity,1], [3,0.1]]) expect(validRatios(ratios)).toBe(false);
 });
+
+it('keeps legacy settings and round-trips new presets and pop levels', () => {
+  expect(parseSettings('{"version":1,"profile":"v8_na"}')).toMatchObject({profile:'v8_na', pops:25});
+  expect(parseSettings('{"version":1,"profile":"custom_mustang_v12","pops":0}'))
+    .toMatchObject({profile:'custom_mustang_v12', pops:0});
+  expect(parseSettings('{"version":1,"pops":101}').pops).toBe(25);
+});

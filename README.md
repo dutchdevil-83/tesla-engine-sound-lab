@@ -16,7 +16,7 @@ The Dutch-language interactive project portal is in [`web/`](web/). It includes 
 
 ## Drive simulator
 
-Open **Mobiele rijsimulator** or `/#/drive` in the branch build. The phone synthesizes five engine profiles from GPS-derived motion, a manual input, simulation or replay. It supports offline launch after caching. A passenger or parked tester operates the controls. [Setup and real-device acceptance](docs/testing/mobile-acceptance.md) · [Issue and requirement matrix](docs/testing/issue-traceability.md) · [Validation results](docs/testing/implementation-evidence.md).
+Open **Mobiele rijsimulator** or `/#/drive`. The browser synthesizes ten selectable engine profiles from GPS-derived motion, manual input, simulation or replay. The American muscle group adds cross-plane Mustang GT-style, flat-plane GT350-style and two hot-rod V8 voices. The Mustang-style V12 swap is fictional. **Exhaust pops** controls short bursts after lifting off under load (0% turns them off); turbo whistle fades once load settles. These are synthesized interpretations, not recordings or vehicle controls. It supports offline launch after caching. A passenger or parked tester operates the controls. [Setup and real-device acceptance](docs/testing/mobile-acceptance.md) · [Issue and requirement matrix](docs/testing/issue-traceability.md) · [Validation results](docs/testing/implementation-evidence.md).
 
 ## Development
 

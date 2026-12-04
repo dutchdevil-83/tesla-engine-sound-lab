@@ -13,6 +13,7 @@ export class DriveAudio {
   private muted = true;
   private harmonics = 0.5;
   private turbo = 0.5;
+  private pops = 0.25;
 
   constructor(private readonly onInterrupted: () => void) {}
 
@@ -56,6 +57,7 @@ export class DriveAudio {
       this.send({ type: 'volume', value: this.volume });
       this.send({ type: 'mute', value: this.muted });
       this.send({ type: 'tone', harmonics: this.harmonics, turbo: this.turbo });
+      this.send({ type: 'pops', value: this.pops });
       node.connect(ctx.destination);
     } catch (error) {
       if (this.context === ctx) await this.stop();
@@ -83,6 +85,11 @@ export class DriveAudio {
     this.harmonics = harmonics;
     this.turbo = turbo;
     this.send({ type: 'tone', harmonics, turbo });
+  }
+
+  setPops(value: number) {
+    this.pops = value;
+    this.send({ type: 'pops', value });
   }
 
   stop(): Promise<void> {

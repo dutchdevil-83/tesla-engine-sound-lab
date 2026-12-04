@@ -47,7 +47,7 @@ export function DriveSimulator() {
     setSettings(previous => ({ ...previous, [key]: value }));
   }
   function parameter(key: Parameter) {
-    return <Range key={key} {...tuning[key]} value={settings[key]} unit={key === 'volume' ? '%' : ''}
+    return <Range key={key} {...tuning[key]} value={settings[key]} unit={key === 'volume' || key === 'pops' ? '%' : ''}
       onChange={value => change(key, value)}/>;
   }
   function applyRatios() {
@@ -89,8 +89,13 @@ export function DriveSimulator() {
         change('mode', modes.find(m => m === event.target.value)!);
       }}>{modes.map(m => <option key={m}>{m}</option>)}</select></label>
       <label>Engine profile<select value={settings.profile} onChange={event => change('profile', event.target.value)}>
-        {profiles.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+        {(['American muscle', 'Custom builds', 'Original profiles'] as const).map(group => <optgroup key={group} label={group}>
+          {profiles.filter(p => (p.group ?? 'Original profiles') === group).map(p =>
+            <option key={p.id} value={p.id}>{p.label}</option>)}
+        </optgroup>)}</select></label>
       {parameter('volume')}
+      {parameter('pops')}
+      <p className="drive-note">Pops on throttle lift above idle. Set to 0% to turn them off.</p>
 
     </section><section className="drive-panel">
       <h2>Session diagnostics</h2>
@@ -118,7 +123,7 @@ export function DriveSimulator() {
     </section>}
     <details className="drive-panel drive-settings">
       <summary><SlidersHorizontal size={18}/> Drivetrain &amp; sound settings <ChevronDown size={16}/></summary>
-      {parameters.filter(key => key !== 'volume').map(parameter)}
+      {parameters.filter(key => key !== 'volume' && key !== 'pops').map(parameter)}
       <label>Gear ratios, first to last<input type="text" value={ratioText} aria-invalid={Boolean(ratioError)}
         aria-describedby={ratioError ? 'ratio-error' : undefined} onChange={e => setRatioText(e.target.value)}
         onBlur={applyRatios} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}/></label>

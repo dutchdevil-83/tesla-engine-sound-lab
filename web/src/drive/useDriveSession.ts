@@ -55,7 +55,8 @@ export function useDriveSession(settings: Settings, manual: ManualControls) {
     audioRef.current?.setProfile(settings.profile);
     audioRef.current?.setVolume(settings.volume / 100);
     audioRef.current?.setTone(settings.harmonics, settings.turbo);
-  }, [settings.profile, settings.volume, settings.harmonics, settings.turbo]);
+    audioRef.current?.setPops(settings.pops / 100);
+  }, [settings.profile, settings.volume, settings.harmonics, settings.turbo, settings.pops]);
 
   async function start() {
     if (dispose.current || closing.current) return;
@@ -82,6 +83,7 @@ export function useDriveSession(settings: Settings, manual: ManualControls) {
       audio.setMuted(true);
       audio.setVolume(settings.volume / 100);
       audio.setTone(settings.harmonics, settings.turbo);
+      audio.setPops(settings.pops / 100);
       await audio.start(settings.profile);
       if (!live) return;
       audio.setProfile(latest.current.settings.profile);
